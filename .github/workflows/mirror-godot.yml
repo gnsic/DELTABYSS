@@ -10,6 +10,7 @@ on:
     paths:
       - tools/GODOT_VERSION
       - tools/GODOT_SHA512
+      - tools/GODOT_TEMPLATES_SHA512
       - tools/mirror_godot.sh
       - .github/workflows/mirror-godot.yml
   workflow_dispatch:

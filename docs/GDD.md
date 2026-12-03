@@ -30,9 +30,9 @@
 - **Kapsam:** 66 kat (DEMO sürümü: 11 kat)
 
 Etiketler:
-- Oynanış : Action RPG, Turn-Based Combat, Bullet Hell, Roguelike, Arcade, Point & Click
-- Tema    : Fantasy, Adventure
-- Görsel  : 2.5D, Pixel Graphics
+- **Oynanış:** Action RPG, Turn-Based Combat, Bullet Hell, Roguelike, Arcade, Point & Click
+- **Tema:** Fantasy, Adventure
+- **Görsel:** 2.5D, Pixel Graphics
 
 ### 1.2 Özet
 
@@ -354,9 +354,9 @@ Bu bölümdeki değerler, oyun testlerine başlamak için önerilen başlangıç
 - Mavi bölge genişliği (piksel) = (64 − 0,5 × (k − 1)) × bölge çarpanı
 - Çubuk hızı (piksel/sn) = (300 + 4 × (k − 1)) × hız çarpanı
 - Canavar kademesine göre çarpanlar:
-  - Zayıf         : bölge ×1,25, hız ×0,85
-  - Normal        : bölge ×1, hız ×1
-  - Güçlü ve boss : bölge ×0,75, hız ×1,15
+  - **Zayıf:** bölge ×1,25, hız ×0,85
+  - **Normal:** bölge ×1, hız ×1
+  - **Güçlü ve boss:** bölge ×0,75, hız ×1,15
 - İsabet çarpanı (Ç):
   - Çubuk mavi bölgenin içindeyse Ç = 1 (tam hasar).
   - Dışındaysa Ç = 1 − d / 160, en az 0,1. (d: Çubuğun bölgenin en yakın kenarına uzaklığı, piksel.)
@@ -370,9 +370,9 @@ Uç değerler: 1. kattaki Zayıf bir canavarda bölge 80 piksel, hız 255 piksel
 - Normal canavar HP'si = 20 + 5 × (k − 1)
 - Normal canavar mermi gücü (M) = 6 + 0,45 × (k − 1)
 - Kademe çarpanları:
-  - Zayıf  : HP ×0,7, M ×0,8, ödül ×0,7
-  - Normal : hepsi ×1
-  - Güçlü  : HP ×1,5, M ×1,25, ödül ×1,6
+  - **Zayıf:** HP ×0,7, M ×0,8, ödül ×0,7
+  - **Normal:** hepsi ×1
+  - **Güçlü:** HP ×1,5, M ×1,25, ödül ×1,6
 - Mermi desenleri için hedef: Ortalama bir oyuncu, yaklaşık 8 saniyelik düşman turu boyunca ortalama 1 isabet almalıdır (tur süresi ve dokunulmazlık için bkz. 5.4).
 
 Normal canavar, örnek katlar:

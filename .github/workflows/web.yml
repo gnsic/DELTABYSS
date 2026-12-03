@@ -1,5 +1,5 @@
 # Builds the Web version and publishes it on GitHub Pages (branch gh-pages):
-#   push to main        -> https://<owner>.github.io/<repo>/
+#   push to main (or a manual run on main) -> https://<owner>.github.io/<repo>/
 #   pull request #N     -> https://<owner>.github.io/<repo>/pr-preview/pr-N/
 #                          (a bot comment on the PR carries the link; removed when the PR closes)
 # One-time setting: Settings > Pages > Deploy from a branch > gh-pages / (root).
@@ -12,9 +12,10 @@ on:
     types: [opened, reopened, synchronize, closed]
   workflow_dispatch:
 
+# Least privilege: the build job (which runs the PR's code) only reads;
+# the deploy job gets write access to push gh-pages and comment on the PR.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: web-build-${{ github.event.pull_request.number || github.ref }}
@@ -23,6 +24,8 @@ concurrency:
 jobs:
   build:
     if: github.event.action != 'closed'
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -34,7 +37,7 @@ jobs:
           path: |
             ~/.local/share/deltabyss-godot
             ~/.local/share/godot/export_templates
-          key: godot-web-${{ hashFiles('tools/GODOT_VERSION', 'tools/GODOT_SHA512') }}
+          key: godot-web-${{ hashFiles('tools/GODOT_VERSION', 'tools/GODOT_SHA512', 'tools/GODOT_TEMPLATES_SHA512') }}
 
       - name: Build label
         id: label
@@ -43,7 +46,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           when="$(date -u '+%Y-%m-%d %H:%M') UTC"
-          if [ -n "$PR_NUMBER" ]; then where="PR #$PR_NUMBER önizleme"; else where="main"; fi
+          if [ -n "$PR_NUMBER" ]; then where="PR #$PR_NUMBER önizleme"; else where="$GITHUB_REF_NAME"; fi
           echo "text=$where · ${HEAD_SHA:0:7} · $when" >> "$GITHUB_OUTPUT"
 
       - name: Export Web
@@ -55,13 +58,15 @@ jobs:
         with:
           name: web-build
           path: build/web/
-          include-hidden-files: true
           retention-days: 3
 
   deploy:
     needs: build
     # Runs after a successful build, and also when a PR closes (to remove its preview).
     if: always() && (needs.build.result == 'success' || github.event.action == 'closed')
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
@@ -77,8 +82,13 @@ jobs:
           name: web-build
           path: build/web
 
+      # Only main may replace the public site (a manual run on another branch must not).
+      - name: Mark site root as static (main only)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: touch build/web/.nojekyll
+
       - name: Deploy main build
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: build/web

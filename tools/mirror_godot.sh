@@ -8,6 +8,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="$(tr -d '[:space:]' < "$ROOT/tools/GODOT_VERSION")"
 EXPECTED_SHA512="$(tr -d '[:space:]' < "$ROOT/tools/GODOT_SHA512")"
+TEMPLATES_SHA512="$(tr -d '[:space:]' < "$ROOT/tools/GODOT_TEMPLATES_SHA512")"
 TAG="godot-${VERSION}"
 REPO="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY not set}"
 OFFICIAL="https://github.com/godotengine/godot/releases/download/${VERSION}"
@@ -27,6 +28,8 @@ actual="$(sha512sum "$ZIP_NAME" | cut -d' ' -f1)"
 [ "$actual" = "$EXPECTED_SHA512" ] || { echo "SHA-512 mismatch: $actual"; exit 1; }
 
 curl -fsSL --retry 3 -o templates.tpz "$OFFICIAL/$TPZ_NAME"
+actual="$(sha512sum templates.tpz | cut -d' ' -f1)"
+[ "$actual" = "$TEMPLATES_SHA512" ] || { echo "SHA-512 mismatch for $TPZ_NAME: $actual"; exit 1; }
 unzip -q templates.tpz 'templates/web_nothreads_*' 'templates/version.txt' -d x
 (cd x/templates && zip -q -9 "$work/$WEB_ZIP_NAME" web_nothreads_debug.zip web_nothreads_release.zip version.txt)
 
