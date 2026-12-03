@@ -100,3 +100,5 @@ Normalde oturum başındaki hook Godot'u kurar. Hook çalışmasa bile `tools/go
 
 <!-- Kalıcı kurallar buraya eklenir (görev başına en fazla 3 satır). -->
 - `ResourceLoader.load(...) as GDScript` başarısız bir yükleme sonrasında script'i durdurur. Derleme kontrolü bu yüzden her dosya için `--check-only` ile yapılır.
+- `tools/web_screenshot.py` için gereken Python `playwright` paketi bulut imajında yok (yalnızca Node'da var). Eksikse `python3 -m pip install "playwright==$(node -p "require('playwright/package.json').version")"` ile kur (~2 sn). Chromium hazır; `playwright install` çalıştırma (karar 0004).
+- İndirme erişimini `curl -I` (HEAD) ile yoklama: bu deponun Godot aynası HEAD isteğine 401 veriyor ama gerçek indirme (GET) çalışıyor. `curl -r 0-1023` kullan.
