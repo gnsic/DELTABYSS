@@ -1,0 +1,96 @@
+# Builds the Web version and publishes it on GitHub Pages (branch gh-pages):
+#   push to main        -> https://<owner>.github.io/<repo>/
+#   pull request #N     -> https://<owner>.github.io/<repo>/pr-preview/pr-N/
+#                          (a bot comment on the PR carries the link; removed when the PR closes)
+# One-time setting: Settings > Pages > Deploy from a branch > gh-pages / (root).
+name: Web
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: web-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Godot and web templates
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.local/share/deltabyss-godot
+            ~/.local/share/godot/export_templates
+          key: godot-web-${{ hashFiles('tools/GODOT_VERSION', 'tools/GODOT_SHA512') }}
+
+      - name: Build label
+        id: label
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          when="$(date -u '+%Y-%m-%d %H:%M') UTC"
+          if [ -n "$PR_NUMBER" ]; then where="PR #$PR_NUMBER önizleme"; else where="main"; fi
+          echo "text=$where · ${HEAD_SHA:0:7} · $when" >> "$GITHUB_OUTPUT"
+
+      - name: Export Web
+        env:
+          BUILD_LABEL: ${{ steps.label.outputs.text }}
+        run: tools/export_web.sh "$BUILD_LABEL"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-build
+          path: build/web/
+          include-hidden-files: true
+          retention-days: 3
+
+  deploy:
+    needs: build
+    # Runs after a successful build, and also when a PR closes (to remove its preview).
+    if: always() && (needs.build.result == 'success' || github.event.action == 'closed')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      # Per main/PR, so a queued PR deploy never cancels a pending main deploy.
+      group: gh-pages-deploy-${{ github.event.pull_request.number || 'main' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        if: github.event.action != 'closed'
+        with:
+          name: web-build
+          path: build/web
+
+      - name: Deploy main build
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: build/web
+          branch: gh-pages
+          clean-exclude: pr-preview/
+          force: false
+
+      - name: Deploy PR preview
+        if: github.event_name == 'pull_request'
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: build/web
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          action: auto
