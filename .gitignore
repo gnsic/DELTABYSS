@@ -19,3 +19,7 @@ Thumbs.db
 
 # Claude Code: personal settings stay local; .claude/settings.json is shared
 .claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc

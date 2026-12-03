@@ -7,6 +7,7 @@ Lets Claude look at UI work before the user tests it on a phone.
     python3 tools/web_screenshot.py --out reports/shot.png --wait 8
     python3 tools/web_screenshot.py --keys ArrowUp,ArrowUp,z --out reports/after.png
     python3 tools/web_screenshot.py --tap 600,380 --out reports/tap.png   # game pixels (640x480)
+    python3 tools/web_screenshot.py --hold ArrowLeft:1.5,ArrowUp:0.5 --out reports/hold.png
 
 Needs Playwright plus Chrome/Chromium. Setup (if missing):
     pip install playwright   # then either a system Chrome, or: python3 -m playwright install chromium
@@ -63,6 +64,11 @@ async def run(args) -> int:
         for key in filter(None, (args.keys or "").split(",")):
             await page.keyboard.press(key)
             await page.wait_for_timeout(250)
+        for item in filter(None, (args.hold or "").split(",")):
+            key, _, seconds = item.partition(":")
+            await page.keyboard.down(key)
+            await page.wait_for_timeout(int(float(seconds or "1") * 1000))
+            await page.keyboard.up(key)
         if args.tap and box:
             # Convert 640x480 game coordinates to page coordinates (4:3, letterboxed).
             gx, gy = (float(v) for v in args.tap.split(","))
@@ -87,6 +93,7 @@ def main() -> int:
     ap.add_argument("--wait", type=float, default=8.0, help="seconds to wait after load")
     ap.add_argument("--keys", help="comma separated keys, e.g. ArrowUp,z")
     ap.add_argument("--tap", help="x,y in game pixels (640x480)")
+    ap.add_argument("--hold", help="keys held one after another, e.g. ArrowLeft:1.5,ArrowUp:0.5 (seconds)")
     try:
         import playwright  # noqa: F401
     except ImportError:

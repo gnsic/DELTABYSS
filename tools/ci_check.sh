@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # Full verification. Same command in Claude Code cloud sessions and in CI.
-#   1. Godot import (also registers class_name scripts and creates .uid files)
+#   1. Godot import (registers class_name scripts, creates .uid files) + log scan
 #   2. Compile every project .gd file with --check-only (catches errors in
-#      scripts that no scene loads yet) + scan the import log
+#      scripts that no scene loads yet)
 #   3. GUT unit tests + "at least one test ran and none failed" check (JUnit report)
 #   4. Smoke run: main scene for 120 frames, scanned for errors
-# Exit code 0 = everything passed.
+#   5. Repository hygiene: generated .uid/.import files must be committed
+#      (a warning locally, a failure in CI)
+# Exit code 0 = everything passed. Takes ~15 s today; give it a generous timeout.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GODOT="$ROOT/tools/godot.sh"
 REPORTS="$ROOT/reports"
 mkdir -p "$REPORTS"
+touch "$REPORTS/.gdignore"   # keep logs and screenshots out of Godot's import
 rm -f "$REPORTS"/*.log "$REPORTS"/gut-junit.xml
 failed=0
 
@@ -81,12 +84,17 @@ code=$?
 scan_log "$REPORTS/smoke.log" "smoke run"
 
 step "5/5 Repository hygiene"
-untracked_uid="$(git -C "$ROOT" status --porcelain -- '*.uid' '*.import' 2>/dev/null | grep '^??' || true)"
-if [ -n "$untracked_uid" ]; then
-	echo "Note: new .uid/.import files were generated; commit them:"
-	echo "$untracked_uid"
+untracked="$(git -C "$ROOT" status --porcelain --untracked-files=all -- '*.uid' '*.import' 2>/dev/null | grep '^??' || true)"
+if [ -z "$untracked" ]; then
+	echo "ok: hygiene"
+elif [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+	echo "$untracked"
+	bad "these generated files are not committed (run tools/ci_check.sh locally and commit them)"
+else
+	echo "Note: Godot generated these files; commit them with your change:"
+	echo "$untracked"
+	echo "ok: hygiene (with note)"
 fi
-echo "ok: hygiene"
 
 echo
 if [ $failed -eq 0 ]; then

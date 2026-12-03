@@ -36,19 +36,20 @@ Motor: **Godot 4.7.2** (`tools/GODOT_VERSION`), **GDScript**, Compatibility rend
 tools/ci_check.sh                       # TAM doğrulama (CI ile aynı): import, derleme, GUT, duman testi
 tools/godot.sh --headless --path . ...  # sabitlenmiş Godot (yoksa kendisi kurar)
 tools/export_web.sh "etiket"            # build/web/ içine web derlemesi
-python3 tools/web_screenshot.py --wait 8 --keys ArrowUp,z --tap 600,440 --out reports/shot.png
+python3 tools/web_screenshot.py --wait 8 --keys ArrowUp,z --tap 600,440 --hold ArrowLeft:1.5 --out reports/shot.png
 ```
 
-- Tek test dosyası: `tools/godot.sh --headless --path . -s res://addons/gut/gut_cmdln.gd -gtest=res://tests/unit/test_x.gd`
+- `ci_check.sh` bugün ~15 sn sürüyor, ama ilk çalıştırmada Godot indirildiği için uzayabilir. Bash aracında uzun bir zaman aşımı ver (ör. 600000 ms).
+- Tek test dosyası: `tools/godot.sh --headless --path . -s res://addons/gut/gut_cmdln.gd -gselect=test_x`. Tek bir test fonksiyonu için sonuna `-gunit_test_name=test_adi` ekle. `-gtest=` kullanma: `.gutconfig.json` tüm `tests/` klasörünü de eklediği için bütün testleri çalıştırır.
 - CI sonucunu oku (REST çalışır; `gh pr` ve `gh issue` GraphQL kullandığı için bulutta 403 verebilir):
   `gh api "repos/{owner}/{repo}/actions/runs?branch=<dal>&per_page=5"`, ardından `gh api repos/{owner}/{repo}/actions/runs/<id>/jobs` ve `gh api repos/{owner}/{repo}/actions/jobs/<job_id>/logs`
 - GUT hiç test bulamazsa da 0 koduyla çıkar. `ci_check.sh` bunu JUnit raporundan yakalar (`tests=0` → FAIL). Testleri başka yoldan çalıştırırsan bunu unutma.
 
 ### Godot kurulamazsa
 
-Oturum başında bir `UYARI: Godot ... kurulamadı` iletisi gördüysen:
-1. `tools/setup_godot.sh` komutunu çalıştır ve hatayı oku. Betik önce resmî GitHub release'ini, sonra bu deponun `godot-4.7.2-stable` release'ini (ayna) dener.
-2. İkisi de 403 ya da 404 veriyorsa ayna henüz oluşmamıştır. Kullanıcıya şunu söyle: "GitHub → Actions → Mirror Godot → Run workflow'u bir kez çalıştır."
+Normalde oturum başındaki hook Godot'u kurar. Hook çalışmasa bile `tools/godot.sh` ilk çağrıda kurulumu kendisi yapar. Oturum başında bir `UYARI: Godot ... kurulamadı` iletisi gördüysen ya da `tools/godot.sh` hata verdiyse:
+1. `tools/setup_godot.sh` komutunu çalıştır ve hatayı oku. Betik önce resmî GitHub release'ini, sonra bu deponun `godot-<sürüm>` release'ini (ayna) dener ve indirilen dosyayı SHA-512 ile doğrular.
+2. Ayna release'i yoksa (ör. Godot sürümü yeni yükseltildiyse) kullanıcıya şunu söyle: "GitHub → Actions → Mirror Godot → Run workflow'u bir kez çalıştır." Ayna varsa ve yine de indirilemiyorsa sorun ağ ayarındadır; hata satırını kullanıcıya göster.
 3. Bu sırada kodu yazmaya devam et ve push et. Doğrulamayı CI'dan oku (yukarıdaki `gh api` komutları). PR'da testleri yerelde değil CI'da koştuğunu açıkça yaz. Testleri **sessizce atlama**.
 
 ## 4. Kodlama kuralları
@@ -84,8 +85,10 @@ Oturum başında bir `UYARI: Godot ... kurulamadı` iletisi gördüysen:
 
 - Sanat ve ses gelene kadar **yer tutucu** kullan: kodla çizilmiş şekiller, düz renkler, kodla üretilmiş basit piksel dokular.
 - DELTARUNE ya da UNDERTALE sprite'larını, müziklerini ve logolarını depoya **koyma**, benzerlerini de çizme. Kris, Susie ve Temmie için ad etiketli basit yer tutucular kullan.
-- Kullanıcı dosyaları `assets_inbox/` klasörüne yükler. Onları `assets/<alan>/` altına taşı, piksel sanatı için içe aktarmayı filtresiz (nearest) ayarla ve `docs/ASSETS.md` listesini güncelle.
+- Kullanıcı dosyaları GitHub web arayüzünden `assets_inbox/` klasörüne yükler. Bunu genellikle **yeni bir dala** yapar ve bir PR açar; dosyalar `main` dalında değil, o daldadır. Kullanıcı dalı ya da PR numarasını verince o dalı `git fetch` ile al ve onun üzerinde çalış. Dosyaları `assets/<alan>/` altına taşı, piksel sanatı için içe aktarmayı filtresiz (nearest) ayarla, `docs/ASSETS.md` listesini güncelle ve **aynı PR'a** push et.
+- Hata ekran görüntüleri `docs/bugs/` klasörüne, genellikle üzerinde çalıştığın PR'ın dalına yüklenir. Görmek için önce `git pull` yap.
 - Oyun ücretsizdir. Başlık ekranında "resmî değildir" uyarısı kalır; "UNDERTALE" logosu ya da resmî adla bir başlık kullanılmaz.
+- **Lisans bildirimi zorunludur:** Godot MIT lisanslıdır; oyun, Godot'un ve kullandığı üçüncü taraf bileşenlerin lisans metnini göstermelidir (`Engine.get_license_text()`, `Engine.get_copyright_info()`). Bu metin bir "Lisanslar" ekranında yer alır (ROADMAP M11-T5). Yeni bir font, ses ya da kütüphane eklendiğinde lisansı `docs/ASSETS.md` dosyasına yazılır.
 
 ## 6. Paralel çalışma ve çakışmalar
 

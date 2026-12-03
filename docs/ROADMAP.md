@@ -10,14 +10,14 @@ Hedef: GDD §10'daki 11 katlık DEMO. Her görev **bir Claude Code oturumu = bir
 ## M0 — Altyapı ✅
 
 - [x] **M0-T1** Godot 4.7.2 iskeleti (640×480, Compatibility), GUT 9.7.1, `tools/ci_check.sh`, SessionStart hook'u, CI, web derlemesi, PR önizlemeleri, Godot aynası, belgeler.
-- [x] **M0-T2** Denge modülü `Balance` (GDD §9). 23 test GDD tablolarıyla birebir eşleşiyor.
+- [x] **M0-T2** Denge modülü `Balance` (GDD §9). GDD tablolarındaki bütün değerler birebir tutuyor (23 test, 297 doğrulama).
 - 📱 Ana bağlantıda "DELTABYSS / Altyapı testi" ekranı ve alt satırda derleme etiketi görünür.
 
 ## M1 — Temel kabuk ve kontroller
 
-- [ ] **M1-T1** Girdi eylemleri ve ekran kontrol pedi (GDD §3). Eylemler: `move_forward/back`, `turn_left/right`, `confirm` (Z, Enter), `cancel` (X, Shift), `menu` (C, Ctrl). Sağ alt köşede ok + Z/X/C pedi; dokunma, fare ve klavye aynı eylemleri tetikler, basılı tutma çalışır (savaşta gerekecek). Bir test ekranı her eylemi ekranda gösterir.
+- [ ] **M1-T1** Girdi eylemleri ve ekran kontrol pedi (GDD §3). Eylemler: `move_forward/back`, `turn_left/right`, `confirm` (Z, Enter), `cancel` (X, Shift), `menu` (C, Ctrl). Ek tuşlar: karar K15. Sağ alt köşede ok + Z/X/C pedi; dokunma, fare ve klavye aynı eylemleri tetikler, basılı tutma çalışır (savaşta gerekecek). Bir test ekranı her eylemi ekranda gösterir.
   - 📱 Pedin her düğmesine dokununca ekranda eylem adı yanar; iki düğmeye aynı anda basılabilir.
-- [ ] **M1-T2** Koşu durumu (`RunState`, saf mantık): kat, LV, HP, maks. HP, ATK/DEF (ekipman dahil), altın, EXP, envanter. Seviye atlama GDD §9.2'ye göre yapılır. Game Over'da her şey sıfırlanır. Kapsamlı GUT testleri.
+- [ ] **M1-T2** ⏸ Koşu durumu (`RunState`, saf mantık): kat, LV, HP, maks. HP, ATK/DEF (ekipman dahil), altın, EXP, envanter. Seviye atlama GDD §9.2'ye göre yapılır; EXP'nin nasıl harcandığı karar K1'e bağlı. Game Over'da her şey sıfırlanır. Kapsamlı GUT testleri.
 - [ ] **M1-T3** Sahne akışı iskeleti: Başlık ("Başlamak için dokun"; ses kilidi burada açılır) → Zindan (yer tutucu) → Game Over → Başlık. Başlıkta derleme etiketi ve "resmî değildir" satırı kalır.
   - 📱 Dokun ile başla, test düğmesiyle Game Over ekranına git, sonra başa dön.
 - [ ] **M1-T4** ⏸ Metin altyapısı: tüm arayüz metinleri tek yerden (CSV çeviri dosyası) gelir. Dil kararına göre İngilizce ve/veya Türkçe.
@@ -88,6 +88,8 @@ Hedef: GDD §10'daki 11 katlık DEMO. Her görev **bir Claude Code oturumu = bir
 - [ ] **M11-T2** Telefonda performans ve dokunmatik ince ayar (kullanıcı geri bildirimiyle).
 - [ ] **M11-T3** ⏸ İsteğe bağlı: koşunun kat başında otomatik kaydı (sekme kapanınca kaybolmasın).
 - [ ] **M11-T4** İsteğe bağlı: CI'da Android debug APK'sı, GitHub Releases'a yüklenir.
+- [ ] **M11-T5** "Lisanslar ve emeği geçenler" ekranı (DEMO yayınından önce **zorunlu**): Godot'un MIT lisansı ve üçüncü taraf bildirimleri (`Engine.get_license_text()`, `Engine.get_copyright_info()`), "resmî değildir" metni, `docs/ASSETS.md` listesindeki kaynaklar. Başlık ekranından açılır.
+  - 📱 Başlıkta "Lisanslar"a dokun; metin kaydırılarak okunabilsin.
 
 ## M12 — Sanat ve ses entegrasyonu (dosyaların geldikçe)
 

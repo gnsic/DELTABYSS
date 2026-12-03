@@ -25,7 +25,7 @@ PY
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
+touch "$ROOT/build/.gdignore"   # keep build output out of Godot's import
 "$ROOT/tools/godot.sh" --headless --path "$ROOT" --import >/dev/null 2>&1 || true
 "$ROOT/tools/godot.sh" --headless --path "$ROOT" --export-release "Web" "$OUT/index.html"
-touch "$OUT/.nojekyll"
 echo "Web build: $OUT ($(du -sh "$OUT" | cut -f1)) label: $LABEL"

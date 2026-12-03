@@ -201,8 +201,9 @@ static func damage_taken(bullet_power_m: int, defense: int) -> int:
 
 # ---------------------------------------------------------------- Kris (§7.1, §9.2)
 
-## EXP needed to go from `level` to level + 1. Returns 0 at MAX_LEVEL.
-## See docs/decisions/0003-gdd-yorumlari.md: the counter resets on level up.
+## The GDD §9.2 value for `level` -> level + 1 (10 × LV²). Returns 0 at MAX_LEVEL.
+## Whether this is spent per level (counter resets) or is a total threshold is
+## decision K1 in docs/decisions/0003-gdd-yorumlari.md; RunState applies it.
 static func exp_to_next_level(level: int) -> int:
 	assert(level >= 1 and level <= MAX_LEVEL)
 	if level >= MAX_LEVEL:

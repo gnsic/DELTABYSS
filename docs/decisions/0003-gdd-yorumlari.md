@@ -7,7 +7,7 @@ Aşağıdaki maddeler GDD'de tanımlı değil ya da iki türlü okunabiliyor. Cl
 
 | # | Konu | Varsayılan | Durum |
 |---|---|---|---|
-| K1 | EXP eğrisi (GDD §9.2): "bir sonraki seviye için gereken EXP = 10 × LV²" | Bu, **o seviyeden sonrakine** gereken miktardır. Seviye atlayınca sayaç sıfırlanır ve artan EXP bir sonrakine aktarılır. LV 30'da EXP birikmez. | Kabul (değiştirilebilir) |
+| K1 | EXP eğrisi (GDD §9.2): "bir sonraki seviye için gereken EXP = 10 × LV²" | **Önerilen:** Bu, o seviyeden bir sonrakine geçmek için gereken miktardır; seviye atlayınca sayaç sıfırlanır, artan EXP bir sonrakine aktarılır. İki okuma çok farklı sonuç veriyor (GDD §9 değerleriyle ortalama hesap): (a) sayaç sıfırlanırsa öldüren oyuncu son boss'a ~LV 18, bağışlayan ~LV 16 ile gelir; 30 tavanına hiç ulaşılmaz. (b) değerler toplam eşikse 30 tavanına 41.–49. katta ulaşılır ve son ~20 katta EXP işe yaramaz. GDD §9.6'daki not EXP'nin sonuna kadar değerli olduğunu varsaydığı için (a) öneriliyor. DEMO sonunda (10. kat) fark küçüktür: (a) LV 5–6, (b) LV 7–9. | ⏸ Kullanıcı onayı bekliyor (M1-T2) |
 | K2 | Mermi gücü M yuvarlaması | M, kendi formülünün sonunda bir kez yuvarlanan **tam sayıdır**. Alınan hasar bu tam sayıyla hesaplanır (§9.1, yukarı yuvarlama). | Kabul |
 | K3 | Katlar arası can | Can yalnızca yiyecek ve seviye atlamayla artar; kat geçişinde yenilenmez (§8.5 ile tutarlı). | Kabul |
 | K4 | Sandık nasıl açılır? (§4.3) | Sandık, çıkmaz sokaktaki karede durur. Oyuncu o kareye adım attığında sandık kendiliğinden açılır, içerik mesajı gösterilir ve Z ile kapanır. Alternatif: dükkândaki gibi sandığa dönük durunca bir "Open" düğmesi çıkması. | ⏸ Kullanıcı onayı bekliyor (M4-T2) |
@@ -21,6 +21,7 @@ Aşağıdaki maddeler GDD'de tanımlı değil ya da iki türlü okunabiliyor. Cl
 | K12 | Savaşta çapraz hareket | GDD "dört yön" diyor. İki yön düğmesine birlikte basınca çapraz hareket edilir (UNDERTALE'deki gibi). | Kabul (değiştirilebilir) |
 | K13 | Bağışlama/öldürme çizimleri | Canavara özel çizimler kullanıcıdan gelir. Gelene kadar ad ve aşama yazılı basit yer tutucu animasyonlar kullanılır. | Kabul |
 | K14 | Masaüstünde fare | Ekrandaki düğmeler fareyle tıklanabilir. Kontrol pedi fareyle de çalışır ("dokunmayı fareyle taklit et" ya da Button düğümleri; M1-T1 seçer). | Kabul |
+| K15 | Ek tuşlar (GDD §3.2 yalnızca Z/X/C diyor) | Klavyede UNDERTALE/DELTARUNE alışkanlığıyla ek tuşlar da çalışır: Enter = Onay, Shift = Geri, Ctrl = Menü. Ekrandaki pedde yalnızca Z/X/C görünür. | Kabul (değiştirilebilir) |
 
 ## GDD tutarlılık kontrolü (M0-T2)
 GDD §9'daki bütün örnek tablolar (normal canavar, boss, saldırı barı uç değerleri, EXP, ödül örnekleri, dükkân, labirent) formüllerle **birebir tutarlı**: 23 test ve 297 doğrulama geçti. Tek ayrıntı: §7.7'de 3, 5, 7 ve 9. kademelerin "Sandık" aralığı bir boss katını da kapsıyor (11, 22, 33, 44); boss katlarında sandık olmadığı için bunun oyuna bir etkisi yok.

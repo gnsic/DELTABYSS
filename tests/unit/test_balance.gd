@@ -1,8 +1,10 @@
 extends GutTest
-## Balance (scripts/core/balance.gd) against the tables of GDD §9.
-## Expected values are copied from docs/GDD.md, NOT recomputed from formulas:
-## if a test fails, either the code or the GDD table is wrong. Never "fix" a
-## test by changing the expected number without updating the GDD.
+## Balance (scripts/core/balance.gd) against GDD §9.
+## Table-driven tests (UPPER_CASE constants) copy their numbers straight from the
+## GDD tables. The other cases are worked out by hand from the GDD formulas; the
+## arithmetic is written next to each value. If a test fails, either the code or
+## the GDD is wrong: never "fix" a test by changing an expected number without
+## updating docs/GDD.md first.
 
 const W := Balance.MonsterTier.WEAK
 const N := Balance.MonsterTier.NORMAL
