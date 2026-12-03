@@ -134,15 +134,14 @@ func set_diagonals_enabled(enabled: bool) -> Array:
 
 ## Directions the D-pad gives for a pointer at pos (vertical first).
 func dpad_actions(pos: Vector2) -> Array[StringName]:
-	var none: Array[StringName] = []
+	var result: Array[StringName] = []
 	var d := pos - DPAD_CENTER
 	if d.length_squared() < DEAD_ZONE_RADIUS * DEAD_ZONE_RADIUS:
-		return none
+		return result
 	var horizontal := InputActions.TURN_LEFT if d.x < 0.0 else InputActions.TURN_RIGHT
 	var vertical := InputActions.MOVE_FORWARD if d.y < 0.0 else InputActions.MOVE_BACK
 	var ax := absf(d.x)
 	var ay := absf(d.y)
-	var result: Array[StringName] = []
 	if not _diagonals:
 		result.append(horizontal if ax > ay else vertical)
 	elif ay < ax * DIAGONAL_SLOPE:
