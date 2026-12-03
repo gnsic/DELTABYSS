@@ -8,6 +8,11 @@ Lets Claude look at UI work before the user tests it on a phone.
     python3 tools/web_screenshot.py --keys ArrowUp,ArrowUp,z --out reports/after.png
     python3 tools/web_screenshot.py --tap 600,380 --out reports/tap.png   # game pixels (640x480)
     python3 tools/web_screenshot.py --hold ArrowLeft:1.5,ArrowUp:0.5 --out reports/hold.png
+    python3 tools/web_screenshot.py --touch 560,352+458,450:1.5 --out reports/fingers.png
+
+--touch puts several fingers down at once (game pixels, joined by "+"), keeps
+them there for the given seconds and takes the screenshot while they are down.
+It runs after --keys, --hold and --tap.
 
 Needs Playwright plus Chrome/Chromium. Setup (if missing):
     pip install playwright   # then either a system Chrome, or: python3 -m playwright install chromium
@@ -69,17 +74,33 @@ async def run(args) -> int:
             await page.keyboard.down(key)
             await page.wait_for_timeout(int(float(seconds or "1") * 1000))
             await page.keyboard.up(key)
-        if args.tap and box:
-            # Convert 640x480 game coordinates to page coordinates (4:3, letterboxed).
-            gx, gy = (float(v) for v in args.tap.split(","))
+        def to_page(point: str):
+            # 640x480 game coordinates -> page coordinates (4:3, letterboxed).
+            gx, gy = (float(v) for v in point.split(","))
             scale = min(box["width"] / 640, box["height"] / 480)
             ox = box["x"] + (box["width"] - 640 * scale) / 2
             oy = box["y"] + (box["height"] - 480 * scale) / 2
-            await page.touchscreen.tap(ox + gx * scale, oy + gy * scale)
+            return ox + gx * scale, oy + gy * scale
+
+        if args.tap and box:
+            await page.touchscreen.tap(*to_page(args.tap))
             await page.wait_for_timeout(500)
         out = ROOT / args.out
         out.parent.mkdir(parents=True, exist_ok=True)
-        await page.screenshot(path=str(out))
+        if args.touch and box:
+            spec, _, seconds = args.touch.partition(":")
+            fingers = []
+            for i, point in enumerate(spec.split("+")):
+                x, y = to_page(point)
+                fingers.append({"x": x, "y": y, "id": i})
+            cdp = await ctx.new_cdp_session(page)
+            await cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": fingers})
+            await page.wait_for_timeout(int(float(seconds or "1") * 1000))
+            await page.screenshot(path=str(out))  # while the fingers are still down
+            await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            await page.wait_for_timeout(300)
+        else:
+            await page.screenshot(path=str(out))
         await browser.close()
     print(f"screenshot: {out.relative_to(ROOT)}")
     print("\n".join(logs[-40:]))
@@ -94,6 +115,7 @@ def main() -> int:
     ap.add_argument("--keys", help="comma separated keys, e.g. ArrowUp,z")
     ap.add_argument("--tap", help="x,y in game pixels (640x480)")
     ap.add_argument("--hold", help="keys held one after another, e.g. ArrowLeft:1.5,ArrowUp:0.5 (seconds)")
+    ap.add_argument("--touch", help="fingers held together during the screenshot, e.g. 560,352+458,450:1.5")
     try:
         import playwright  # noqa: F401
     except ImportError:
