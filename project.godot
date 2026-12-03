@@ -18,6 +18,10 @@ run/max_fps=60
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+ControlPad="*res://scenes/ui/control_pad.tscn"
+
 [display]
 
 window/size/viewport_width=640
