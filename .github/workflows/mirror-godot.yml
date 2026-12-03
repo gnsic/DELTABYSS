@@ -1,0 +1,29 @@
+# Copies the pinned Godot editor and web export templates into a release of this
+# repository (tag godot-<version>), so Claude Code cloud sessions can always
+# download Godot (see tools/setup_godot.sh). Runs by itself when the pinned
+# version changes on main; can also be started by hand: Actions > Mirror Godot > Run workflow.
+name: Mirror Godot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/GODOT_VERSION
+      - tools/GODOT_SHA512
+      - tools/mirror_godot.sh
+      - .github/workflows/mirror-godot.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Mirror Godot release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/mirror_godot.sh
