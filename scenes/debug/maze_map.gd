@@ -14,15 +14,17 @@ extends GameScreen
 ## Asked to go back to the title.
 signal back_requested
 
-enum Mark { START, HOLE, CHEST }
-
 const PANEL_LEFT := 428.0 ## Right of MazeMapLogic.AREA.
 const PANEL_WIDTH := 204.0
 const LEGEND_TOP := 136.0
 const LEGEND_ICON := 18.0
 const LEGEND_STEP := 68.0 ## From one legend item to the next.
 ## [mark, text key], left to right.
-const LEGEND := [[Mark.START, "MAZE_MAP_START"], [Mark.HOLE, "MAZE_MAP_HOLE"], [Mark.CHEST, "MAZE_MAP_CHEST"]]
+const LEGEND := [
+	[MazeMapLogic.Mark.START, "MAZE_MAP_START"],
+	[MazeMapLogic.Mark.HOLE, "MAZE_MAP_HOLE"],
+	[MazeMapLogic.Mark.CHEST, "MAZE_MAP_CHEST"],
+]
 const FLOOR_COLOR := Color(0.08, 0.08, 0.15)
 const WALL_COLOR := Color(0.78, 0.8, 0.95)
 const PATH_COLOR := Color(0.3, 0.62, 1.0, 0.7)
@@ -140,31 +142,28 @@ func _legend_icon(index: int) -> Rect2:
 
 
 func _on_canvas_draw() -> void:
-	var maze := _logic.maze()
 	_canvas.draw_rect(_logic.map_rect(), FLOOR_COLOR)
 	if _show_path:
 		_canvas.draw_polyline(_logic.path_points(), PATH_COLOR, maxf(2.0, roundf(_logic.cell_size() * 0.2)))
 	for wall in _logic.wall_rects():
 		_canvas.draw_rect(wall, WALL_COLOR)
-	_draw_mark(Mark.START, _logic.cell_rect(maze.start()))
-	_draw_mark(Mark.HOLE, _logic.cell_rect(maze.hole()))
-	for chest in maze.chests():
-		_draw_mark(Mark.CHEST, _logic.cell_rect(chest))
+	for mark: Array in _logic.marks():
+		_draw_mark(mark[0], mark[1])
 	for i in LEGEND.size():
 		_draw_mark(LEGEND[i][0], _legend_icon(i))
 
 
 ## A mark in the middle of `rect` and sized to it: a cell of the map or an icon
 ## of the legend. Placeholder shapes until the art arrives (CLAUDE.md §5).
-func _draw_mark(mark: Mark, rect: Rect2) -> void:
+func _draw_mark(mark: MazeMapLogic.Mark, rect: Rect2) -> void:
 	var middle := rect.get_center()
 	var span := rect.size.x
 	match mark:
-		Mark.START:
+		MazeMapLogic.Mark.START:
 			_canvas.draw_circle(middle, span * 0.28, START_COLOR)
-		Mark.HOLE:
+		MazeMapLogic.Mark.HOLE:
 			_canvas.draw_circle(middle, span * 0.32, Color.BLACK)
 			_canvas.draw_arc(middle, span * 0.32, 0.0, TAU, 32, HOLE_COLOR, maxf(2.0, span * 0.08))
-		Mark.CHEST:
+		MazeMapLogic.Mark.CHEST:
 			var side := roundf(span * 0.5)
 			_canvas.draw_rect(Rect2((middle - Vector2(side, side) / 2.0).round(), Vector2(side, side)), ACCENT_COLOR)

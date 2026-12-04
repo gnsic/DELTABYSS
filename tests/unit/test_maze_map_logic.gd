@@ -223,11 +223,15 @@ func test_the_marks_and_the_path_sit_in_their_cells() -> void:
 		var maze := map.maze()
 		var cell := map.cell_size()
 		var origin := map.map_rect().position
-		var cells: Array[Vector2i] = [Vector2i(0, 0), Vector2i(maze.width() - 1, maze.height() - 1),
-				maze.start(), maze.hole()]
-		cells.append_array(maze.chests())
-		for c in cells:
-			assert_eq(map.cell_rect(c), Rect2(origin + Vector2(c) * cell, Vector2(cell, cell)), "%s: cell %s" % [where, c])
+		var square := func(c: Vector2i) -> Rect2: return Rect2(origin + Vector2(c) * cell, Vector2(cell, cell))
+		for corner: Vector2i in [Vector2i(0, 0), Vector2i(maze.width() - 1, maze.height() - 1)]:
+			assert_eq(map.cell_rect(corner), square.call(corner), "%s: cell %s" % [where, corner])
+		# One mark of the right kind on the start, the hole and every chest.
+		var marks := [[MazeMapLogic.Mark.START, square.call(maze.start())],
+				[MazeMapLogic.Mark.HOLE, square.call(maze.hole())]]
+		for chest in maze.chests():
+			marks.append([MazeMapLogic.Mark.CHEST, square.call(chest)])
+		assert_eq(map.marks(), marks, "%s: marks" % where)
 		var way := maze.path_between(maze.start(), maze.hole())
 		var points := map.path_points()
 		assert_eq(map.steps_to_hole(), way.size() - 1, "%s: steps" % where)

@@ -12,6 +12,9 @@ extends RefCounted
 ##   pixels, as big as AREA allows, and the map stays inside AREA with its walls.
 ## Tests: tests/unit/test_maze_map_logic.gd
 
+## What a mark on the map stands for.
+enum Mark { START, HOLE, CHEST }
+
 ## Where the map goes: the left of the screen, clear of the side panel, the
 ## bottom row (back button) and the control pad.
 const AREA := Rect2(10, 10, 410, 408)
@@ -96,6 +99,15 @@ func map_rect() -> Rect2:
 
 func cell_rect(cell: Vector2i) -> Rect2:
 	return Rect2(_origin + Vector2(cell) * _cell, Vector2(_cell, _cell))
+
+
+## Every mark on the map as [Mark, the rect of its cell]: the start, the hole,
+## then the chests.
+func marks() -> Array:
+	var list := [[Mark.START, cell_rect(_maze.start())], [Mark.HOLE, cell_rect(_maze.hole())]]
+	for chest in _maze.chests():
+		list.append([Mark.CHEST, cell_rect(chest)])
+	return list
 
 
 ## One rectangle for every closed side, a side between two cells once: each
