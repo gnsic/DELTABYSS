@@ -4,8 +4,11 @@ extends Control
 ## on-screen control pad (autoload ControlPad, bottom right). The screen counts
 ## presses, times how long an action is held, shows how many actions are held
 ## at once and has a switch for the pad's diagonal (battle) mode.
-## Main scene until the title screen arrives (M1-T3); then it stays as a
-## debug screen. Like every main screen it shows the build label (decision 0001).
+## A debug screen: the title's "Girdi testi" button opens it and "Başlığa dön"
+## goes back (decision 0007). It shows the build label (decision 0001).
+
+## Asked to go back to the title.
+signal back_requested
 
 ## The pad autoload is reached by node path: `--check-only` (tools/ci_check.sh)
 ## does not know autoload names, so `ControlPad.x` would not compile there.
@@ -75,6 +78,15 @@ func _ready() -> void:
 	add_child(_diagonal_button)
 	_add_label("Çapraz yalnızca savaşta açılır", 10, DIM_COLOR, Vector2(440, 58), 176)
 	_update_diagonal_text()
+
+	var back := Button.new()
+	back.name = "BackButton"
+	back.text = "Başlığa dön"
+	back.focus_mode = Control.FOCUS_NONE # Enter must stay "confirm".
+	back.position = Vector2(LEFT, 356) # Left of the pad, above the build label.
+	back.size = Vector2(150, 40)
+	back.pressed.connect(back_requested.emit)
+	add_child(back)
 
 	var version := str(ProjectSettings.get_setting("application/config/version", "dev"))
 	_add_label("Derleme: " + version, 12, DIM_COLOR, Vector2(LEFT, 408), TEXT_WIDTH)
