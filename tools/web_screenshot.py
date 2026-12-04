@@ -11,9 +11,11 @@ Lets Claude look at UI work before the user tests it on a phone.
     python3 tools/web_screenshot.py --hold ArrowLeft:1.5,ArrowUp:0.5 --out reports/hold.png
     python3 tools/web_screenshot.py --touch 560,352+458,450:1.5 --out reports/fingers.png
     python3 tools/web_screenshot.py --audio --tap 300,200 --out reports/audio.png
+    python3 tools/web_screenshot.py --locale tr-TR --out reports/turkish_phone.png
 
 --tap can be given several times; the taps run in order, each followed by a
 wait (":seconds", default 0.5).
+--locale sets the browser's language, as a phone's language setting does.
 --touch puts several fingers down at once (game pixels, joined by "+"), keeps
 them there for the given seconds and takes the screenshot while they are down.
 Input runs in this order: --keys, --hold, --tap, --touch.
@@ -102,8 +104,9 @@ async def run(args) -> int:
     async with async_playwright() as p:
         browser = await p.chromium.launch(**launch)
         # 915x412 CSS px ~ a typical Android phone in landscape.
+        options = {"locale": args.locale} if args.locale else {}
         ctx = await browser.new_context(viewport={"width": 915, "height": 412}, device_scale_factor=2,
-                                        is_mobile=True, has_touch=True)
+                                        is_mobile=True, has_touch=True, **options)
         if args.audio:
             await ctx.add_init_script(AUDIO_PROBE)
         page = await ctx.new_page()
@@ -173,6 +176,7 @@ def main() -> int:
     ap.add_argument("--touch", help="fingers held together during the screenshot, e.g. 560,352+458,450:1.5")
     ap.add_argument("--audio", action="store_true",
                     help="phone sound rule; print the audio state before and after the input")
+    ap.add_argument("--locale", help="browser language, e.g. tr-TR (default: the browser's own)")
     try:
         import playwright  # noqa: F401
     except ImportError:
