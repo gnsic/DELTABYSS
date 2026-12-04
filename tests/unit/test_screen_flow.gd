@@ -7,6 +7,8 @@ extends GutTest
 ## (Godot's mouse copy of a finger); a button is pressed through its signal.
 ## Confirm goes through Input like a key press or the pad's Z, and
 ## Input.flush_buffered_events() applies it (CLAUDE.md §7).
+## Every test runs as on a phone set to Turkish: the game still shows English,
+## its only language (K6, decision 0008).
 
 const MainScene := preload("res://scenes/main/main.tscn")
 const Main := preload("res://scenes/main/main.gd")
@@ -21,17 +23,23 @@ const PROMPT_TIMEOUT := 3.0 ## Game time.
 ## low enough that one frame (1/60 s × 4) stays small next to the pauses.
 const TIME_SCALE := 4.0
 ## GDD §7.1 start values on floor 1, as the dungeon placeholder shows them.
-const NEW_RUN_INFO := "Kat 1 · LV 1 · HP 100/100 · Altın 0"
+const NEW_RUN_INFO := "Floor 1 · LV 1 · HP 100/100 · Gold 0"
+## Language of the device in these tests.
+const TURKISH_PHONE := "tr_TR"
 
 var main: Main
+var _locale_before := ""
 
 
 func before_all() -> void:
 	Engine.time_scale = TIME_SCALE
+	_locale_before = TranslationServer.get_locale()
+	TranslationServer.set_locale(TURKISH_PHONE)
 
 
 func after_all() -> void:
 	Engine.time_scale = 1.0
+	TranslationServer.set_locale(_locale_before)
 
 
 func before_each() -> void:
@@ -155,9 +163,18 @@ func test_the_title_shows_the_build_label_and_the_unofficial_line() -> void:
 	var version := str(ProjectSettings.get_setting("application/config/version", "dev"))
 	var texts := _texts()
 	assert_string_contains(texts, "DELTABYSS")
-	assert_string_contains(texts, "Başlamak için dokun")
-	assert_string_contains(texts, "Derleme: " + version)
-	assert_string_contains(texts, "Resmî değildir")
+	assert_string_contains(texts, "Tap to start")
+	assert_string_contains(texts, "Build: " + version)
+	assert_string_contains(texts, "Unofficial fan game · Not affiliated with Toby Fox")
+
+
+func test_a_phone_set_to_turkish_shows_the_game_in_english() -> void:
+	assert_eq(TranslationServer.get_locale(), TURKISH_PHONE, "the device language")
+	var texts := _texts()
+	assert_string_contains(texts, "Tap to start")
+	assert_string_contains(texts, "Keyboard: Z or Enter")
+	await _start_run()
+	assert_eq(_run_info(), NEW_RUN_INFO)
 
 
 func test_input_before_the_prompt_is_ignored() -> void:
@@ -240,7 +257,7 @@ func test_descend_goes_one_floor_down_until_the_last_demo_floor() -> void:
 	var run := main.flow().run()
 	_press("DescendButton")
 	assert_eq(run.floor_number(), 2)
-	assert_eq(_run_info(), "Kat 2 · LV 1 · HP 100/100 · Altın 0")
+	assert_eq(_run_info(), "Floor 2 · LV 1 · HP 100/100 · Gold 0")
 	for i in Balance.DEMO_FLOOR_COUNT: # More presses than floors are left.
 		_press("DescendButton")
 	assert_eq(run.floor_number(), Balance.DEMO_FLOOR_COUNT, "stops on the last DEMO floor")
