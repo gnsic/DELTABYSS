@@ -41,6 +41,6 @@ M1-T3 şu akışı istiyordu: Başlık ("Başlamak için dokun"; ses kilidi bura
 ## Sonuçlar
 - Yeni bir ekran (ör. M11-T5'teki "Lisanslar") için `GameFlow.Screen`'e bir değer ve bir geçiş yöntemi, Main'in `SCENES` tablosuna da bir satır eklenir. `test_game_flow.gd`'deki geçiş tablosu (`MOVES`) aynı şekilde genişletilir.
 - M3 ve M4, zindan ekranının içini doldurur; `run` alanını ve `game_over_requested` sinyalini korur. M7-T3 bu sinyali `run.is_dead()` olunca gönderir.
-- M1-T4, bu ekranlardaki Türkçe metinleri çeviri dosyasına taşır.
+- M1-T4, bu ekranlardaki metinleri İngilizceye çevirip `text/texts.csv` dosyasına taşıdı (karar 0008). Yukarıdaki Türkçe metinlerin oyundaki karşılıkları o dosyadadır.
 - Ses çalan kod (M11-T1) yalnızca başlık geçildikten sonra çalışmalıdır. Kilit açılmadan çalınan ses telefonda duyulmaz.
 - Testler istem beklemelerini kısaltmak için `Engine.time_scale = 4` kullanır (`test_screen_flow.gd`) ve bitince 1'e döndürür.

@@ -7,6 +7,7 @@ Motor: **Godot 4.7.2** (`tools/GODOT_VERSION`), **GDScript**, Compatibility rend
 |---|---|
 | Tasarımın tek doğruluk kaynağı | `docs/GDD.md` (bölüm numaralarıyla atıf yap: "GDD §5.3") |
 | Tüm sayılar ve formüller (GDD §9) | `scripts/core/balance.gd` (`Balance` sınıfı) |
+| Oyundaki bütün metinler (yalnızca İngilizce) | `text/texts.csv` (karar 0008) |
 | Görev listesi ve sıra | `docs/ROADMAP.md` |
 | Verilmiş kararlar, GDD yorumları | `docs/decisions/` (dosya başına bir karar) |
 | Kullanıcının çalışma rehberi | `docs/WORKFLOW.md` |
@@ -72,6 +73,7 @@ Normalde oturum başındaki hook Godot'u kurar. Hook çalışmasa bile `tools/go
 - **Statik tipleme zorunlu:** `var x: int`, `func f(a: int) -> void`, `:=`.
 - **Mantığı sahneden ayır:** Kurallar `RefCounted` sınıflarında yaşar (`scripts/<alan>/`) ve sahnesiz test edilir. Sahne script'leri yalnızca gösterir ve girdiyi iletir.
 - **Sayılar yalnızca `Balance`'tan gelir.** Bir formülü başka bir yere kopyalama. GDD ile çelişen bir test görürsen beklenen değeri değiştirerek "geçirme"; dur ve kullanıcıya sor.
+- **Metinler yalnızca `text/texts.csv`'den gelir; oyun yalnızca İngilizcedir (K6).** Ekrandaki her yazı için ekranın grubuna bir satır ekle ve kodda `tr("ANAHTAR")` kullan. Değişen kısımları `{ad}` olarak yaz ve `.format({...})` ile doldur (karar 0008).
 - **Rastgelelik:** Her zaman tohumlanabilir (seed) bir `RandomNumberGenerator` kullan, parametre olarak geçir. Testlerde sabit tohum kullan.
 - **Klasörler:** `scenes/<alan>/` (sahne + script'i), `scripts/<alan>/` (saf mantık), `tests/unit/test_<ad>.gd`, `assets/` (son varlıklar), `assets_inbox/` (kullanıcının yüklediği ham dosyalar).
 - **.tscn dosyalarını elle yazarken:** Sahneleri küçük tut, alt düğümleri kodda kur. `ext_resource` satırlarına **uid uydurma**; yalnızca `path=` kullan. Aynı `.tscn` dosyasına aynı anda tek bir PR dokunsun.
@@ -106,3 +108,4 @@ Normalde oturum başındaki hook Godot'u kurar. Hook çalışmasa bile `tools/go
 - Girdi testlerinde ped ya da `Input.parse_input_event` sonrası `Input.flush_buffered_events()` çağır; `after_each` içinde eylemleri `Input.action_release` ile bırak. Çoklu dokunmayı web derlemesinde `web_screenshot.py --touch X,Y+X,Y:SN` ile dene (karar 0005).
 - Ekran değiştirmek için `change_scene_*` kullanma; testlerde GUT'un sahnesini değiştirir. Yeni ekranı `GameFlow` ve `scenes/main/main.gd` üzerinden ekle (karar 0007).
 - Headless Chrome sesi hiç kilitlemez ve Playwright'ın `page.evaluate` çağrısı kullanıcı hareketi sayılır. Ses kilidini `web_screenshot.py --audio` ile ölç (karar 0007).
+- Godot her `.csv` dosyasını çeviri sayar; veri tablolarını `.json`/`.tres` yap. `text/texts.csv` değişince `ci_check` yeni `text/texts.en.translation` üretir; onu da commit et (yoksa temiz checkout'ta içe aktarma hata verir, karar 0008).
