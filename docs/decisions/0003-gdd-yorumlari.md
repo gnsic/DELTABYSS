@@ -18,9 +18,9 @@ Aşağıdaki maddeler GDD'de tanımlı değil ya da iki türlü okunabiliyor. Cl
 | K9 | Kayıt | GDD'de kayıt yok. Telefonda sekme kapanınca koşu kaybolabilir. Öneri: kat başında otomatik kayıt; Game Over'da kayıt silinir (roguelike kuralı korunur). | ⏸ Kullanıcı onayı bekliyor (M11-T3) |
 | K10 | 11. kat "özel sahne" | Kısa bir koridor; sonunda Susie görünür, kısa bir diyalog geçer, savaş başlar. Görseller yer tutucu. | Kabul (değiştirilebilir) |
 | K11 | Tem Shop satış | Yalnızca satın alma var; eşya satma yok (GDD'de geçmiyor). | Kabul |
-| K12 | Savaşta çapraz hareket | GDD "dört yön" diyor. İki yön düğmesine birlikte basınca çapraz hareket edilir (UNDERTALE'deki gibi). | Kabul (değiştirilebilir) |
+| K12 | Savaşta çapraz hareket | GDD "dört yön" diyor. İki yön düğmesine birlikte basınca çapraz hareket edilir (UNDERTALE'deki gibi). Ekran pedinde ok pedinin köşesine tek başparmakla basınca da iki yön birden basılır; bu mod yalnızca savaşta açılır (kullanıcı kararı, bkz. 0005). | Kabul (değiştirilebilir) |
 | K13 | Bağışlama/öldürme çizimleri | Canavara özel çizimler kullanıcıdan gelir. Gelene kadar ad ve aşama yazılı basit yer tutucu animasyonlar kullanılır. | Kabul |
-| K14 | Masaüstünde fare | Ekrandaki düğmeler fareyle tıklanabilir. Kontrol pedi fareyle de çalışır ("dokunmayı fareyle taklit et" ya da Button düğümleri; M1-T1 seçer). | Kabul |
+| K14 | Masaüstünde fare | Ekrandaki düğmeler fareyle tıklanabilir. Kontrol pedi fareyle de çalışır. M1-T1'in seçimi: Ped farenin sol tuşunu kendisi işler (bkz. 0005). | Kabul |
 | K15 | Ek tuşlar (GDD §3.2 yalnızca Z/X/C diyor) | Klavyede UNDERTALE/DELTARUNE alışkanlığıyla ek tuşlar da çalışır: Enter = Onay, Shift = Geri, Ctrl = Menü. Ekrandaki pedde yalnızca Z/X/C görünür. | Kabul (değiştirilebilir) |
 
 ## GDD tutarlılık kontrolü (M0-T2)
