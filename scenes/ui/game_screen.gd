@@ -1,8 +1,8 @@
 class_name GameScreen
 extends Control
 ## Base of the full-screen screens that scenes/main/main.gd shows one at a time
-## (decision 0007): title, dungeon, Game Over. Builds labels and buttons in game
-## pixels (640×480) and offers "tap or confirm to continue".
+## (decision 0007): title, dungeon, Game Over, maze map. Builds labels and
+## buttons in game pixels (640×480) and offers "tap or confirm to continue".
 ## - Buttons take no keyboard focus (Enter must stay "confirm", decision 0005),
 ##   are at least 40×40 px (CLAUDE.md §4) and stay out of the control pad's
 ##   corner (decision 0005).

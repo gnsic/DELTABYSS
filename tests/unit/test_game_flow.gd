@@ -1,23 +1,26 @@
 extends GutTest
 ## GameFlow (scripts/flow/game_flow.gd): the screen flow of ROADMAP M1-T3 and
-## decision 0007 (title -> dungeon -> Game Over -> title, and the debug input
-## test from the title), and the run it carries. Every run from the title starts
-## with the values of GDD §7.1 on floor 1, and Game Over resets everything
-## (GDD §5.5, decision 0006).
+## decision 0007 (title -> dungeon -> Game Over -> title, and the debug screens
+## from the title: the input test and the maze map of decision 0010), and the
+## run it carries. Every run from the title starts with the values of GDD §7.1
+## on floor 1, and Game Over resets everything (GDD §5.5, decision 0006).
 
 const TITLE := GameFlow.Screen.TITLE
 const DUNGEON := GameFlow.Screen.DUNGEON
 const GAME_OVER := GameFlow.Screen.GAME_OVER
 const INPUT_TEST := GameFlow.Screen.INPUT_TEST
+const MAZE_MAP := GameFlow.Screen.MAZE_MAP
 
 ## Where each request leads from each screen. A request missing here is refused.
 const MOVES := {
-	TITLE: {&"start_run": DUNGEON, &"open_input_test": INPUT_TEST},
+	TITLE: {&"start_run": DUNGEON, &"open_input_test": INPUT_TEST, &"open_maze_map": MAZE_MAP},
 	DUNGEON: {&"game_over": GAME_OVER},
 	GAME_OVER: {&"return_to_title": TITLE},
 	INPUT_TEST: {&"return_to_title": TITLE},
+	MAZE_MAP: {&"return_to_title": TITLE},
 }
-const REQUESTS: Array[StringName] = [&"start_run", &"game_over", &"return_to_title", &"open_input_test"]
+const REQUESTS: Array[StringName] = [&"start_run", &"game_over", &"return_to_title", &"open_input_test",
+		&"open_maze_map"]
 
 var flow: GameFlow
 
@@ -41,6 +44,8 @@ func _flow_on(screen: int) -> GameFlow:
 			f.game_over()
 		INPUT_TEST:
 			f.open_input_test()
+		MAZE_MAP:
+			f.open_maze_map()
 	assert_eq(f.screen(), screen, "set-up reaches %s" % _name(screen))
 	return f
 
@@ -159,3 +164,13 @@ func test_the_input_test_opens_from_the_title_and_returns_to_it() -> void:
 	assert_false(flow.start_run(), "no run from the input test")
 	assert_true(flow.return_to_title())
 	assert_eq(flow.screen(), TITLE)
+
+
+func test_the_maze_map_opens_from_the_title_and_returns_to_it() -> void:
+	assert_true(flow.open_maze_map())
+	assert_eq(flow.screen(), MAZE_MAP)
+	assert_false(flow.start_run(), "no run from the maze map")
+	assert_false(flow.open_input_test(), "no input test from the maze map")
+	assert_true(flow.return_to_title())
+	assert_eq(flow.screen(), TITLE)
+	_assert_new_run(flow.run(), "after the maze map")

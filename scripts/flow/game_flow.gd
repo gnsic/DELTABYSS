@@ -6,6 +6,7 @@ extends RefCounted
 ##
 ##   TITLE --start_run--> DUNGEON --game_over--> GAME_OVER --return_to_title--> TITLE
 ##   TITLE --open_input_test--> INPUT_TEST --return_to_title--> TITLE   (debug)
+##   TITLE --open_maze_map--> MAZE_MAP --return_to_title--> TITLE       (debug)
 ##
 ## A request that does not fit the current screen returns false and changes
 ## nothing, e.g. a second tap that arrives before the title screen is gone.
@@ -13,7 +14,7 @@ extends RefCounted
 ## title begins a new run, and Game Over resets it (GDD §5.5, decision 0006).
 ## Tests: tests/unit/test_game_flow.gd
 
-enum Screen { TITLE, DUNGEON, GAME_OVER, INPUT_TEST }
+enum Screen { TITLE, DUNGEON, GAME_OVER, INPUT_TEST, MAZE_MAP }
 
 var _screen := Screen.TITLE
 var _run := RunState.new()
@@ -44,14 +45,20 @@ func game_over() -> bool:
 	return true
 
 
-## Game Over or the input test -> title.
+## Game Over or a debug screen -> title.
 func return_to_title() -> bool:
-	return _move(Screen.GAME_OVER, Screen.TITLE) or _move(Screen.INPUT_TEST, Screen.TITLE)
+	return (_move(Screen.GAME_OVER, Screen.TITLE) or _move(Screen.INPUT_TEST, Screen.TITLE)
+			or _move(Screen.MAZE_MAP, Screen.TITLE))
 
 
 ## Title -> input test (debug screen of decision 0005).
 func open_input_test() -> bool:
 	return _move(Screen.TITLE, Screen.INPUT_TEST)
+
+
+## Title -> maze map (debug screen of decision 0010).
+func open_maze_map() -> bool:
+	return _move(Screen.TITLE, Screen.MAZE_MAP)
 
 
 func _move(from: Screen, to: Screen) -> bool:
