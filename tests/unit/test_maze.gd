@@ -73,11 +73,11 @@ func _open_sides(maze: Maze, cell: Vector2i) -> int:
 
 
 ## Each passage joins two cells, so it is counted from both of its sides.
+@warning_ignore("integer_division")
 func _passage_count(maze: Maze) -> int:
 	var sides := 0
 	for cell in _cells(maze):
 		sides += _open_sides(maze, cell)
-	@warning_ignore("integer_division")
 	return sides / 2
 
 
@@ -211,35 +211,47 @@ func test_every_standard_demo_floor_gets_a_10_by_10_maze() -> void:
 		assert_eq([maze.width(), maze.height()], [10, 10], "floor %d" % floor_number)
 
 
+# Each test below looks at all 240 mazes and lists what is wrong, with the
+# floor and the seed, in a single check: an empty list means every maze passed.
+
 func test_every_cell_can_be_reached_from_the_start() -> void:
+	var problems: Array[String] = []
 	for row: Array in _mazes:
 		var maze: Maze = row[2]
-		assert_eq(_distances(maze, maze.start()).size(), maze.width() * maze.height(), _where(row))
+		var reached := _distances(maze, maze.start()).size()
+		if reached != maze.width() * maze.height():
+			problems.append("%s: %d cells reached" % [_where(row), reached])
+	assert_eq(problems, [])
 
 
 func test_there_are_no_loops() -> void:
 	# A connected grid of n cells with n − 1 passages has exactly one path
 	# between any two cells: a perfect maze.
+	var problems: Array[String] = []
 	for row: Array in _mazes:
 		var maze: Maze = row[2]
-		assert_eq(_passage_count(maze), maze.width() * maze.height() - 1, _where(row))
+		var passages := _passage_count(maze)
+		if passages != maze.width() * maze.height() - 1:
+			problems.append("%s: %d passages" % [_where(row), passages])
+	assert_eq(problems, [])
 
 
 func test_passages_stay_inside_the_grid_and_agree_on_both_sides() -> void:
+	var problems: Array[String] = []
 	for row: Array in _mazes:
 		var maze: Maze = row[2]
-		var bad: Array[String] = []
 		for cell in _cells(maze):
 			for dir in DIRS:
 				if not maze.is_open(cell, dir):
 					continue
 				var next: Vector2i = cell + STEP[dir]
 				if not maze.has_cell(next) or not maze.is_open(next, Maze.opposite(dir)):
-					bad.append("%s side %d" % [cell, dir])
-		assert_eq(bad, [], _where(row))
+					problems.append("%s: %s, side %d" % [_where(row), cell, dir])
+	assert_eq(problems, [])
 
 
 func test_the_start_is_a_corner() -> void:
+	var problems: Array[String] = []
 	var corners_seen := {}
 	for row: Array in _mazes:
 		var maze: Maze = row[2]
@@ -247,44 +259,55 @@ func test_the_start_is_a_corner() -> void:
 		var bottom := maze.height() - 1
 		var corners := [Vector2i(0, 0), Vector2i(right, 0), Vector2i(0, bottom), Vector2i(right, bottom)]
 		var corner := corners.find(maze.start())
-		assert_true(corner >= 0, "%s: start %s" % [_where(row), maze.start()])
+		if corner < 0:
+			problems.append("%s: start %s" % [_where(row), maze.start()])
 		corners_seen[corner] = true
+	assert_eq(problems, [])
 	assert_eq(corners_seen.size(), 4, "each of the four corners is used")
 
 
 func test_the_hole_is_on_the_cell_farthest_from_the_start() -> void:
+	var problems: Array[String] = []
 	for row: Array in _mazes:
 		var maze: Maze = row[2]
 		var dist := _distances(maze, maze.start())
-		assert_true(dist.has(maze.hole()), "%s: the hole can be reached" % _where(row))
-		assert_eq(dist.get(maze.hole(), -1), dist.values().max(), _where(row))
-		assert_ne(maze.hole(), maze.start(), _where(row))
+		var farthest: int = dist.values().max()
+		var hole_steps: int = dist.get(maze.hole(), -1)
+		if hole_steps != farthest or maze.hole() == maze.start():
+			problems.append("%s: hole %s is %d steps away, the farthest cell %d" % [
+					_where(row), maze.hole(), hole_steps, farthest])
+	assert_eq(problems, [])
 
 
 func test_chests_are_on_dead_ends_other_than_the_start_and_the_hole() -> void:
+	var problems: Array[String] = []
 	for row: Array in _mazes:
 		var maze: Maze = row[2]
 		var seen := {}
 		for chest in maze.chests():
-			var where := "%s: chest %s" % [_where(row), chest]
-			assert_true(maze.has_cell(chest), where)
-			assert_eq(_open_sides(maze, chest), 1, "%s is on a dead end" % where)
-			assert_ne(chest, maze.start(), where)
-			assert_ne(chest, maze.hole(), where)
-			assert_false(seen.has(chest), "%s: one chest per cell" % where)
+			if not maze.has_cell(chest) or _open_sides(maze, chest) != 1:
+				problems.append("%s: chest %s is not on a dead end" % [_where(row), chest])
+			if chest == maze.start() or chest == maze.hole():
+				problems.append("%s: chest %s is on the start or the hole" % [_where(row), chest])
+			if seen.has(chest):
+				problems.append("%s: two chests on %s" % [_where(row), chest])
 			seen[chest] = true
+	assert_eq(problems, [])
 
 
 func test_the_chest_count_follows_gdd_9_10() -> void:
+	var problems: Array[String] = []
 	var counts := {} # floor -> {count: true}
 	for row: Array in _mazes:
 		var maze: Maze = row[2]
 		var band: Array = row[3]
 		var count := maze.chests().size()
-		assert_between(count, band[3], band[4], _where(row))
+		if count < band[3] or count > band[4]:
+			problems.append("%s: %d chests" % [_where(row), count])
 		if not counts.has(row[0]):
 			counts[row[0]] = {}
 		counts[row[0]][count] = true
+	assert_eq(problems, [])
 	# Floors 1–11: "2 or 3 at random" (GDD §9.10): both happen.
 	assert_eq(counts[1].keys().size(), 2, "floor 1 gets 2 and 3 chests")
 
