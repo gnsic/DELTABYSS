@@ -6,11 +6,14 @@ extends GameScreen
 ## player first touches it, and Godot's web build resumes the audio context on
 ## every tap, click and key press. Nothing plays before this screen is passed.
 ## Shows the build label (decision 0001) and the "not official" line
-## (CLAUDE.md §5). The small "Input test" button opens the input test screen
-## (debug, decision 0005). Texts: text/texts.csv (decision 0008).
+## (CLAUDE.md §5). Two small debug buttons, top right: "Input test" opens the
+## input test screen (decision 0005), "Maze map" the maze map (decision 0010).
+## Texts: text/texts.csv (decision 0008).
 
 ## Asked for the input test screen.
 signal input_test_requested
+## Asked for the maze map.
+signal maze_map_requested
 
 ## Seconds before the prompt shows and a tap counts, so that the second tap of a
 ## double tap on the screen before does not start a run at once.
@@ -33,4 +36,7 @@ func _ready() -> void:
 	var input_test := add_button(tr("TITLE_INPUT_TEST"), Rect2(508, 12, 120, 40))
 	input_test.name = "InputTestButton"
 	input_test.pressed.connect(input_test_requested.emit)
+	var maze_map := add_button(tr("TITLE_MAZE_MAP"), Rect2(508, 60, 120, 40))
+	maze_map.name = "MazeMapButton"
+	maze_map.pressed.connect(maze_map_requested.emit)
 	continue_after(PROMPT_DELAY, prompt)

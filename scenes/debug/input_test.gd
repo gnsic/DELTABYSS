@@ -83,7 +83,7 @@ func _ready() -> void:
 
 	var back := Button.new()
 	back.name = "BackButton"
-	back.text = tr("INPUT_TEST_BACK")
+	back.text = tr("COMMON_BACK_TO_TITLE")
 	back.focus_mode = Control.FOCUS_NONE # Enter must stay "confirm".
 	back.position = Vector2(LEFT, 356) # Left of the pad, above the build label.
 	back.size = Vector2(150, 40)

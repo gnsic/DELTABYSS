@@ -13,11 +13,13 @@ const TitleScreen := preload("res://scenes/title/title_screen.gd")
 const DungeonScreen := preload("res://scenes/dungeon/dungeon_screen.gd")
 const GameOverScreen := preload("res://scenes/game_over/game_over_screen.gd")
 const InputTestScreen := preload("res://scenes/debug/input_test.gd")
+const MazeMapScreen := preload("res://scenes/debug/maze_map.gd")
 const SCENES := {
 	GameFlow.Screen.TITLE: preload("res://scenes/title/title_screen.tscn"),
 	GameFlow.Screen.DUNGEON: preload("res://scenes/dungeon/dungeon_screen.tscn"),
 	GameFlow.Screen.GAME_OVER: preload("res://scenes/game_over/game_over_screen.tscn"),
 	GameFlow.Screen.INPUT_TEST: preload("res://scenes/debug/input_test.tscn"),
+	GameFlow.Screen.MAZE_MAP: preload("res://scenes/debug/maze_map.tscn"),
 }
 
 var _flow := GameFlow.new()
@@ -53,6 +55,7 @@ func _show_screen() -> void:
 			var title := _screen as TitleScreen
 			title.continued.connect(func() -> void: _request(_flow.start_run()))
 			title.input_test_requested.connect(func() -> void: _request(_flow.open_input_test()))
+			title.maze_map_requested.connect(func() -> void: _request(_flow.open_maze_map()))
 		GameFlow.Screen.DUNGEON:
 			var dungeon := _screen as DungeonScreen
 			dungeon.run = _flow.run()
@@ -63,4 +66,7 @@ func _show_screen() -> void:
 		GameFlow.Screen.INPUT_TEST:
 			var input_test := _screen as InputTestScreen
 			input_test.back_requested.connect(func() -> void: _request(_flow.return_to_title()))
+		GameFlow.Screen.MAZE_MAP:
+			var maze_map := _screen as MazeMapScreen
+			maze_map.back_requested.connect(func() -> void: _request(_flow.return_to_title()))
 	add_child(_screen)
