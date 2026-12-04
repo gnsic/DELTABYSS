@@ -137,6 +137,29 @@ func farthest_from(from: Vector2i) -> Vector2i:
 	return _cell(best)
 
 
+## The cells on the way from `from` to `to` along the passages, both ends
+## included; empty when `to` cannot be reached. A perfect maze has exactly one
+## such way (in a grid with loops it would be one of the shortest).
+## The debug map (M2-T2) draws it from the start to the hole.
+func path_between(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	assert(has_cell(from) and has_cell(to), _OUTSIDE)
+	var distances := _distances_from(_index(to))
+	var cells: Array[Vector2i] = []
+	var i := _index(from)
+	if distances[i] < 0:
+		return cells
+	cells.append(from)
+	while distances[i] > 0:
+		# Some open side always leads one step closer to `to`.
+		for dir in _DIRS:
+			var next := i + _index_steps[dir]
+			if (_open[i] & (1 << dir)) != 0 and distances[next] == distances[i] - 1:
+				i = next
+				break
+		cells.append(_cell(i))
+	return cells
+
+
 ## The cell one step from `cell` towards `dir`. It may be outside the grid.
 static func neighbor(cell: Vector2i, dir: Dir) -> Vector2i:
 	return cell + _STEPS[dir]
