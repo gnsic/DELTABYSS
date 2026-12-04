@@ -46,7 +46,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           when="$(date -u '+%Y-%m-%d %H:%M') UTC"
-          if [ -n "$PR_NUMBER" ]; then where="PR #$PR_NUMBER önizleme"; else where="$GITHUB_REF_NAME"; fi
+          if [ -n "$PR_NUMBER" ]; then where="PR #$PR_NUMBER preview"; else where="$GITHUB_REF_NAME"; fi
           echo "text=$where · ${HEAD_SHA:0:7} · $when" >> "$GITHUB_OUTPUT"
 
       - name: Export Web

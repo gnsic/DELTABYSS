@@ -2,7 +2,7 @@
 <!-- ROADMAP görev kimliği (ör. M2-T1) ve 2–4 maddelik özet -->
 
 ## Nasıl test edilir (telefonda)
-<!-- PR önizleme bağlantısı bota ait yorumda. Ekranın altındaki "Derleme" satırındaki kısa kod bu PR'ın son commit'iyle aynı olmalı. -->
+<!-- PR önizleme bağlantısı bota ait yorumda. Ekranın altındaki "Build" satırındaki kısa kod bu PR'ın son commit'iyle aynı olmalı. -->
 1.
 2.
 

@@ -75,6 +75,10 @@ menu={
 ]
 }
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://text/texts.en.translation")
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
