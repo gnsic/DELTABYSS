@@ -12,7 +12,7 @@ M1-T4, arayüzdeki bütün metinlerin tek bir CSV çeviri dosyasından gelmesini
 ### Dil (K6, kullanıcı kararı)
 - Oyun yalnızca **İngilizcedir**. "Attack", "Items", "Shop" düğmeleri, GDD §7.7'deki İngilizce eşya adları ve "GAME OVER" da İngilizcedir. GDD §7.7'deki Türkçe karşılıklar kullanılmaz.
 - Belgeler, PR'lar ve kullanıcıyla yazışma Türkçe kalır (CLAUDE.md §1).
-- Dil seçme düğmesi yoktur. Telefon Türkçe olsa da oyun İngilizce açılır. Yüklü tek çeviri İngilizce olduğu için Godot her dilde ona düşer (`fallback = en`). Bu durumda Godot yazıları da İngilizce kurallarıyla biçimlendirir; örneğin Türkçe bir cihazda büyük harfe çevirmede "i", "İ" olmaz (denendi). Bu yüzden oyunun dili kodda ayrıca sabitlenmez.
+- Dil seçme düğmesi yoktur. Telefon Türkçe olsa da oyun İngilizce açılır. Yüklü tek çeviri İngilizce olduğu için Godot her dilde ona düşer (`fallback = en`). Bu durumda Godot yazıları da İngilizce kurallarıyla biçimlendirir; örneğin Türkçe bir cihazda büyük harfe çevirmede "i", "İ" olmaz. Bu yüzden oyunun dili kodda ayrıca sabitlenmez. Bunu `test_screen_flow.gd` denetler. Test bir gün kırılırsa (ör. bir Godot yükseltmesinden sonra), `main.gd`'nin `_ready()` işlevinde `TranslationServer.set_locale("en")` çağrılarak dil sabitlenir.
 
 ### Metin dosyası
 - Bütün metinler `text/texts.csv` dosyasındadır. İlk satır `keys,en`'dir. Sonraki her satırda bir anahtar ve tırnak içinde İngilizce metin vardır.
@@ -31,7 +31,7 @@ M1-T4, arayüzdeki bütün metinlerin tek bir CSV çeviri dosyasından gelmesini
 - Oyunun gösterdiği her metin dosyadakiyle aynıdır, yani içe aktarma günceldir.
 - Koddaki (`scenes/`, `scripts/`) her anahtar dosyada vardır ve dosyadaki her anahtar kodda kullanılır. Anahtar, tırnak içindeki büyük harfli bir sözcük olarak aranır (`"TITLE_PROMPT"`). Bu yüzden anahtar olmayan dizgiler bu biçimde yazılmaz.
 - Kodda yazı kalmamıştır. Test, her metni `[[ ]]` içine alan geçici bir dil kurar ve `Main.SCENES`'teki her ekranı tek başına açar. Her etiket ve düğme ya boştur, ya çevrilmemesi işaretlidir, ya da `[[` ile başlayıp `]]` ile biter. Hiçbir metinde doldurulmamış `{değer}` kalmaz. Yeni bir ekran `Main.SCENES`'e eklenince bu denetim onu da kapsar; bunun için ekran tek başına açılabilmelidir.
-- `test_screen_flow.gd` bütün ekran akışını Türkçe bir telefondaymış gibi çalıştırır ve İngilizce metin bekler.
+- `test_screen_flow.gd` bütün ekran akışını Türkçe bir telefondaymış gibi çalıştırır ve İngilizce metin bekler. Büyük harfe çevirmede "i"nin "I" olduğunu da denetler. Bu denetimin boşuna olmadığı denendi: Teste geçici olarak bir Türkçe çeviri eklenince "İ" çıktı ve test kırıldı.
 
 ## Sonuçlar
 - Yeni bir metin için `text/texts.csv`'de ekranın grubuna bir satır eklenir, kodda `tr()` kullanılır ve `tools/ci_check.sh` çalıştırılır. İçe aktarma yeni `.translation` dosyasını üretir; bu dosya da commit edilir.

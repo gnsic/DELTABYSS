@@ -170,6 +170,10 @@ func test_the_title_shows_the_build_label_and_the_unofficial_line() -> void:
 
 func test_a_phone_set_to_turkish_shows_the_game_in_english() -> void:
 	assert_eq(TranslationServer.get_locale(), TURKISH_PHONE, "the device language")
+	# English is the only language loaded, so Godot also shapes and upper-cases
+	# text by English rules: "i" becomes "I", not the Turkish "İ" (decision 0008).
+	assert_eq(TranslationServer.get_tool_locale(), "en", "the language text is shaped in")
+	assert_eq(TextServerManager.get_primary_interface().string_to_upper("i"), "I")
 	var texts := _texts()
 	assert_string_contains(texts, "Tap to start")
 	assert_string_contains(texts, "Keyboard: Z or Enter")
