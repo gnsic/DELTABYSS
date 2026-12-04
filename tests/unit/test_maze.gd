@@ -2,7 +2,8 @@ extends GutTest
 ## Maze (scripts/maze/maze.gd) against GDD §4.2 and §9.10 and decision 0009:
 ## the maze of a standard floor is a perfect maze (exactly one path between two
 ## cells) of the band's size, the start is a corner, the hole is on the cell
-## farthest from the start, and the chests are on dead ends.
+## farthest from the start, and the chests are on dead ends. path_between()
+## gives the way between two cells (the debug map of M2-T2 draws it).
 ## The generated mazes are checked with a breadth-first search and a direction
 ## table written here, so the checks do not trust the code they check.
 
@@ -96,6 +97,14 @@ func _fingerprint(maze: Maze) -> String:
 
 func _where(row: Array) -> String:
 	return "floor %d, seed %d" % [row[0], row[1]]
+
+
+## The direction from `cell` to `next`, or -1 when they are not neighbors.
+func _dir_between(cell: Vector2i, next: Vector2i) -> int:
+	for dir in DIRS:
+		if cell + STEP[dir] == next:
+			return dir
+	return -1
 
 
 ## A 3×3 maze from a list of [cell, direction] passages.
@@ -196,6 +205,32 @@ func test_cells_that_cannot_be_reached_are_never_the_farthest() -> void:
 	assert_eq(maze.farthest_from(Vector2i(0, 0)), Vector2i(1, 0), "(2,0) is walled off")
 
 
+# ------------------------------------------------------------------ the way between two cells
+
+func test_the_path_follows_the_passages() -> void:
+	var corridor: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(2, 1),
+			Vector2i(1, 1), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
+	var snake := _snake()
+	assert_eq(snake.path_between(Vector2i(0, 0), Vector2i(2, 2)), corridor, "the whole corridor")
+	var back := corridor.duplicate()
+	back.reverse()
+	assert_eq(snake.path_between(Vector2i(2, 2), Vector2i(0, 0)), back, "the other way round")
+	# (0,0) is right next to (0,1), behind a wall: the way goes round.
+	assert_eq(snake.path_between(Vector2i(0, 1), Vector2i(0, 0)),
+			[Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(2, 0), Vector2i(1, 0), Vector2i(0, 0)])
+	assert_eq(snake.path_between(Vector2i(1, 1), Vector2i(1, 1)), [Vector2i(1, 1)], "from a cell to itself")
+	assert_eq(_comb().path_between(Vector2i(0, 0), Vector2i(2, 2)),
+			[Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2), Vector2i(2, 2)],
+			"down the middle column")
+
+
+func test_there_is_no_path_to_a_cell_that_cannot_be_reached() -> void:
+	var maze := Maze.new(3, 1)
+	maze.open_passage(Vector2i(0, 0), EAST)
+	assert_eq(maze.path_between(Vector2i(0, 0), Vector2i(2, 0)), [], "(2,0) is walled off")
+	assert_eq(maze.path_between(Vector2i(2, 0), Vector2i(1, 0)), [], "and nothing leads out of it")
+
+
 # ------------------------------------------------------------------ generated mazes (GDD §9.10)
 
 func test_the_size_comes_from_gdd_9_10() -> void:
@@ -276,6 +311,23 @@ func test_the_hole_is_on_the_cell_farthest_from_the_start() -> void:
 		if hole_steps != farthest or maze.hole() == maze.start():
 			problems.append("%s: hole %s is %d steps away, the farthest cell %d" % [
 					_where(row), maze.hole(), hole_steps, farthest])
+	assert_eq(problems, [])
+
+
+func test_the_path_from_the_start_to_the_hole_is_the_shortest_way() -> void:
+	# The debug map (M2-T2) draws this path and counts its steps.
+	var problems: Array[String] = []
+	for row: Array in _mazes:
+		var maze: Maze = row[2]
+		var path := maze.path_between(maze.start(), maze.hole())
+		var steps: int = _distances(maze, maze.start()).get(maze.hole(), -1)
+		if path.size() != steps + 1 or path.front() != maze.start() or path.back() != maze.hole():
+			problems.append("%s: %d cells on the way, %d steps to the hole" % [_where(row), path.size(), steps])
+			continue
+		for i in range(1, path.size()):
+			var dir := _dir_between(path[i - 1], path[i])
+			if dir < 0 or not maze.is_open(path[i - 1], dir as Maze.Dir):
+				problems.append("%s: no passage from %s to %s" % [_where(row), path[i - 1], path[i]])
 	assert_eq(problems, [])
 
 

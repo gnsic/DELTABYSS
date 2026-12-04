@@ -2,7 +2,8 @@ extends GutTest
 ## The main scene (scenes/main/main.gd) with its screens: the flow of ROADMAP
 ## M1-T3 as the player meets it (decision 0007). Title -> dungeon -> Game Over
 ## -> title, the pause before a prompt counts, taps and confirm, the debug input
-## test, and the button rules of CLAUDE.md §4 and decision 0005.
+## test and maze map (decision 0010), and the button rules of CLAUDE.md §4 and
+## decision 0005.
 ## A tap goes straight to the screen's gui_input, as Godot's GUI hands it over
 ## (Godot's mouse copy of a finger); a button is pressed through its signal.
 ## Confirm goes through Input like a key press or the pad's Z, and
@@ -16,6 +17,7 @@ const TitleScreen := preload("res://scenes/title/title_screen.gd")
 const DungeonScreen := preload("res://scenes/dungeon/dungeon_screen.gd")
 const GameOverScreen := preload("res://scenes/game_over/game_over_screen.gd")
 const InputTestScreen := preload("res://scenes/debug/input_test.gd")
+const MazeMapScreen := preload("res://scenes/debug/maze_map.gd")
 const SWAP_FRAMES := 2 ## Main changes the screen at the end of a frame.
 const PROMPT_TIMEOUT := 3.0 ## Game time.
 ## The pauses before a prompt are game time, and so are GUT's waits. Game time
@@ -249,6 +251,26 @@ func test_the_input_test_opens_from_the_title_and_goes_back() -> void:
 	assert_eq(main.flow().screen(), GameFlow.Screen.TITLE)
 
 
+func test_the_maze_map_opens_from_the_title_and_goes_back() -> void:
+	_press("MazeMapButton")
+	await _wait_for_swap()
+	assert_is(_screen(), MazeMapScreen)
+	assert_eq(main.flow().screen(), GameFlow.Screen.MAZE_MAP)
+	_confirm() # A new maze; does not leave the screen.
+	await _wait_for_swap()
+	assert_is(_screen(), MazeMapScreen)
+	_press("BackButton")
+	await _wait_for_swap()
+	assert_is(_screen(), TitleScreen)
+	assert_eq(main.flow().screen(), GameFlow.Screen.TITLE)
+	_press("MazeMapButton")
+	await _wait_for_swap()
+	_press_action(InputActions.CANCEL) # X goes back too.
+	await _wait_for_swap()
+	assert_is(_screen(), TitleScreen)
+	assert_eq(main.get_child_count(), 1, "one screen at a time")
+
+
 # ------------------------------------------------------------------ dungeon placeholder
 
 func test_the_dungeon_shows_a_new_run() -> void:
@@ -313,6 +335,11 @@ func test_every_button_is_touch_sized_clear_of_the_pad_and_unfocusable() -> void
 	_press("InputTestButton")
 	await _wait_for_swap()
 	checked += _check_buttons("input test")
+	_press("BackButton")
+	await _wait_for_swap()
+	_press("MazeMapButton")
+	await _wait_for_swap()
+	checked += _check_buttons("maze map")
 	_press("BackButton")
 	await _wait_for_swap()
 	await _start_run()
