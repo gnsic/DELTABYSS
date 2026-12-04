@@ -9,6 +9,10 @@
 *.godot  text eol=lf
 *.uid    text eol=lf
 *.import text eol=lf
+*.csv    text eol=lf
+
+# Godot's import of text/texts.csv (committed, decision 0008)
+*.translation binary
 
 # Binary assets
 *.png  binary

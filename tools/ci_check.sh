@@ -5,8 +5,8 @@
 #      scripts that no scene loads yet)
 #   3. GUT unit tests + "at least one test ran and none failed" check (JUnit report)
 #   4. Smoke run: main scene for 120 frames, scanned for errors
-#   5. Repository hygiene: generated .uid/.import files must be committed
-#      (a warning locally, a failure in CI)
+#   5. Repository hygiene: generated .uid/.import/.translation files must be
+#      committed (a warning locally, a failure in CI)
 # Exit code 0 = everything passed. Takes ~15 s today; give it a generous timeout.
 set -uo pipefail
 
@@ -84,7 +84,9 @@ code=$?
 scan_log "$REPORTS/smoke.log" "smoke run"
 
 step "5/5 Repository hygiene"
-untracked="$(git -C "$ROOT" status --porcelain --untracked-files=all -- '*.uid' '*.import' 2>/dev/null | grep '^??' || true)"
+# .translation: the import of text/texts.csv. Without it, a fresh checkout logs
+# errors before the first import, because project.godot loads it (decision 0008).
+untracked="$(git -C "$ROOT" status --porcelain --untracked-files=all -- '*.uid' '*.import' '*.translation' 2>/dev/null | grep '^??' || true)"
 if [ -z "$untracked" ]; then
 	echo "ok: hygiene"
 elif [ "${GITHUB_ACTIONS:-}" = "true" ]; then
