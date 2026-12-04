@@ -104,3 +104,5 @@ Normalde oturum başındaki hook Godot'u kurar. Hook çalışmasa bile `tools/go
 - İndirme erişimini `curl -I` (HEAD) ile yoklama: bu deponun Godot aynası HEAD isteğine 401 veriyor ama gerçek indirme (GET) çalışıyor. `curl -r 0-1023` kullan.
 - `--check-only` autoload adlarını tanımaz: `ControlPad.x` yazmak `ci_check` derleme adımını kırar. `const Pad := preload("res://scenes/ui/control_pad.gd")` ve `get_node(^"/root/ControlPad") as Pad` kullan. Aynı nedenle `const X := SinifAdi` da derlenmez; `preload(...)` kullan.
 - Girdi testlerinde ped ya da `Input.parse_input_event` sonrası `Input.flush_buffered_events()` çağır; `after_each` içinde eylemleri `Input.action_release` ile bırak. Çoklu dokunmayı web derlemesinde `web_screenshot.py --touch X,Y+X,Y:SN` ile dene (karar 0005).
+- Ekran değiştirmek için `change_scene_*` kullanma; testlerde GUT'un sahnesini değiştirir. Yeni ekranı `GameFlow` ve `scenes/main/main.gd` üzerinden ekle (karar 0007).
+- Headless Chrome sesi hiç kilitlemez ve Playwright'ın `page.evaluate` çağrısı kullanıcı hareketi sayılır. Ses kilidini `web_screenshot.py --audio` ile ölç (karar 0007).
